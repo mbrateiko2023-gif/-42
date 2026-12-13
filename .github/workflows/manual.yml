@@ -1,0 +1,37 @@
+
+name: Manual Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Enter your name'
+        required: true
+        default: 'Executer'
+        type: string
+
+jobs:
+  greeting:
+    name: Greeting Job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send greeting
+        run: echo "Hello ${{ github.event.inputs.name }}!"
+        if: github.event.inputs.name != 'Executer'
+
+      - name: Default greeting skipped
+        run: echo "Default name was entered, greeting skipped."
+        if: github.event.inputs.name == 'Executer'
+
+  information:
+    name: Information Job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show information
+        run: |
+          echo "Workflow started successfully!"
+          echo "Repository: ${{ github.repository }}"
+          echo "User: ${{ github.actor }}"
+
+      - name: Check parameter
+        run: echo "Input parameter was received successfully."
