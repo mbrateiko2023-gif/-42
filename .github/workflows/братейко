@@ -1,0 +1,114 @@
+it_college/
+│
+├── .github/
+│   └── workflows/
+│       ├── python-ci.yml
+│       └── manual.yml
+│
+├── example/
+│   └── testing/
+│       └── 01_general_and_unittest/
+│           ├── app.py
+│           ├── test.py
+│           └── README.md
+│
+└── README.md
+
+name: Python CI Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '30 9 * * 1'
+
+jobs:
+  test:
+    name: Run Python Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Python application
+        run: |
+          cd example/testing/01_general_and_unittest
+          python app.py
+
+      - name: Run unit tests
+        run: |
+          cd example/testing/01_general_and_unittest
+          python -m unittest -v
+
+      - name: Generate coverage report
+        run: |
+          pip install coverage
+          cd example/testing/01_general_and_unittest
+          coverage run -m unittest
+          coverage report
+          coverage xml
+
+      - name: Finish
+        run: echo "All Python tests completed successfully!"
+
+name: Manual Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Enter your name'
+        required: true
+        default: 'Executer'
+        type: string
+
+jobs:
+  greeting:
+    name: Greeting Job
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send greeting
+        run: echo "Hello ${{ github.event.inputs.name }}!"
+        if: github.event.inputs.name != 'Executer'
+
+      - name: Default greeting skipped
+        run: echo "Default name was entered, greeting skipped."
+        if: github.event.inputs.name == 'Executer'
+
+  information:
+    name: Information Job
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Show information
+        run: |
+          echo "Workflow started successfully!"
+          echo "Repository: ${{ github.repository }}"
+          echo "User: ${{ github.actor }}"
+
+      - name: Check parameter
+        run: echo "Input parameter was received successfully."
+
+# IT College
+
+![Python CI Tests](https://github.com/BobasB/it_college/actions/workflows/python-ci.yml/badge.svg)
+
+![Manual Workflow](https://github.com/BobasB/it_college/actions/workflows/manual.yml/badge.svg)
+
+## GitHub Actions
+
+У репозиторії налаштовано автоматизацію за допомогою GitHub Actions.
+
+- Python CI Tests — автоматичне тестування Python-програми.
+- Manual Workflow — ручний запуск із параметрами.
+- Coverage — формування звіту про покриття коду тестами.
